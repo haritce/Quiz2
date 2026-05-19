@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Manufacturing & Heat Transfer Quiz</title>
+    <style>
+        :root {
+            --primary: #1a5f7a;
+            --secondary: #2298bc;
+            --background: #f4f7f6;
+            --text-dark: #333333;
+            --text-light: #ffffff;
+            --correct: #28a745;
+            --incorrect: #dc3545;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--background);
+            color: var(--text-dark);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .quiz-container {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 800px;
+            padding: 40px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: var(--primary);
+            text-align: center;
+            margin-top: 0;
+            font-size: 24px;
+            border-bottom: 2px solid #e1e8ed;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .progress-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #666;
+            font-weight: bold;
+        }
+
+        .progress-bar-bg {
+            flex-grow: 1;
+            height: 10px;
+            background-color: #e1e8ed;
+            border-radius: 5px;
+            margin: 0 15px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background-color: var(--secondary);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 25px;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background-color: #f8f9fa;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            padding: 15px 20px;
+            font-size: 16px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-dark);
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #e2eef3;
+            border-color: var(--secondary);
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .option-btn.correct {
+            background-color: #d4edda;
+            border-color: var(--correct);
+            color: #155724;
+        }
+
+        .option-btn.incorrect {
+            background-color: #f8d7da;
+            border-color: var(--incorrect);
+            color: #721c24;
+        }
+
+        .feedback-container {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+            background-color: #e2eef3;
+            border-left: 5px solid var(--primary);
+        }
+
+        .feedback-container h3 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .feedback-text {
+            font-size: 15px;
+            margin-bottom: 15px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-hint {
+            background-color: #ffc107;
+            color: #212529;
+        }
+        
+        .btn-hint:hover {
+            background-color: #e0a800;
+        }
+
+        .btn-next {
+            background-color: var(--primary);
+            color: var(--text-light);
+            display: none;
+        }
+
+        .btn-next:hover {
+            background-color: #134659;
+        }
+
+        .hint-text {
+            display: none;
+            margin-top: 15px;
+            padding: 12px;
+            background-color: #fff3cd;
+            color: #856404;
+            border-radius: 6px;
+            font-size: 14px;
+            border-left: 4px solid #ffeeba;
+        }
+
+        .results-container {
+            display: none;
+            text-align: center;
+        }
+
+        .results-container h2 {
+            color: var(--primary);
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .score-display {
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--secondary);
+            margin: 20px 0;
+        }
+
+        .restart-btn {
+            background-color: var(--primary);
+            color: var(--text-light);
+            padding: 12px 30px;
+            font-size: 18px;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 600px) {
+            .quiz-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container" id="quiz-app">
+    <!-- Header -->
+    <h1>Advanced Manufacturing & Heat Transfer</h1>
+    
+    <!-- Quiz Content -->
+    <div id="quiz-body">
+        <div class="progress-container">
+            <span id="question-counter">Question 1 of 20</span>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progress-bar"></div>
+            </div>
+            <span id="score-counter">Score: 0</span>
+        </div>
+
+        <div class="question-text" id="question-text">Loading question...</div>
+        
+        <div class="options-container" id="options-container">
+            <!-- Options injected by JS -->
+        </div>
+
+        <div class="hint-text" id="hint-text"></div>
+
+        <div class="feedback-container" id="feedback-container">
+            <h3 id="feedback-title"></h3>
+            <div class="feedback-text" id="feedback-text"></div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-hint" id="hint-btn" onclick="showHint()">Show Hint</button>
+            <button class="btn btn-next" id="next-btn" onclick="nextQuestion()">Next Question &rarr;</button>
+        </div>
+    </div>
+
+    <!-- Results Content -->
+    <div class="results-container" id="results-container">
+        <h2>Quiz Complete!</h2>
+        <p>You have finished the Advanced Manufacturing & Heat Transfer assessment.</p>
+        <div class="score-display">
+            <span id="final-score">0</span> / 20
+        </div>
+        <p id="performance-message"></p>
+        <button class="btn restart-btn" onclick="restartQuiz()">Restart Quiz</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        {
+            question: "In metal Powder Bed Fusion (PBF), what is the primary mode of heat transfer responsible for cooling the melt pool by extracting heat into the underlying solid substrate?",
+            options: [
+                { text: "Natural Convection", rationale: "Convection primarily occurs at the upper surface interacting with the shielding gas, not into the substrate.", isCorrect: false },
+                { text: "Thermal Radiation", rationale: "Radiation accounts for some heat loss at the surface, but it is not the primary mechanism for bulk cooling through the solid.", isCorrect: false },
+                { text: "Thermal Conduction", rationale: "Conduction is the dominant heat transfer mechanism driving energy from the liquid melt pool down into the cooler, previously solidified layers.", isCorrect: true },
+                { text: "Forced Convection", rationale: "Forced convection relies on external fluid flow (like shielding gas), which affects the top surface, not the solid substrate.", isCorrect: false }
+            ],
+            hint: "Consider the physical state of the material directly beneath the localized heat source and how energy travels through it."
+        },
+        {
+            question: "During the localized melting and rapid solidification in Selective Laser Melting (SLM), extreme spatial thermal gradients occur. Which critical manufacturing defect is the direct mechanical consequence of these gradients?",
+            options: [
+                { text: "Gas porosity", rationale: "Gas porosity is typically caused by trapped shielding gas or moisture in the powder, not directly by thermal gradients.", isCorrect: false },
+                { text: "Residual stress and part distortion", rationale: "The cycle of rapid expansion during heating and contraction during cooling, constrained by surrounding solid material, induces severe residual stresses that lead to warping.", isCorrect: true },
+                { text: "Spheroidization (Balling effect)", rationale: "The balling effect is driven by surface tension and poor wetting due to insufficient energy density, rather than purely thermal gradients.", isCorrect: false },
+                { text: "Alloying element vaporization", rationale: "Vaporization is a result of absolute peak temperature exceeding the boiling point, not the spatial gradient itself.", isCorrect: false }
+            ],
+            hint: "Think about what happens to a material when one small region attempts to contract rapidly while attached to a rigid, cooler body."
+        },
+        {
+            question: "Inside an active melt pool, surface tension gradients caused by temperature differences drive vigorous fluid flow. What is this thermocapillary phenomenon called?",
+            options: [
+                { text: "Rayleigh-Bénard Convection", rationale: "This occurs in a fluid layer heated from below, whereas a melt pool is heated from above by a laser or electron beam.", isCorrect: false },
+                { text: "Marangoni Convection", rationale: "Marangoni flow is the mass transfer along an interface between two phases due to a gradient of the surface tension, which is highly temperature-dependent in melt pools.", isCorrect: true },
+                { text: "Stefan-Maxwell Diffusion", rationale: "This describes multi-component molecular diffusion, not macroscopic fluid flow driven by surface tension.", isCorrect: false },
+                { text: "Knudsen Flow", rationale: "Knudsen flow relates to gas moving through very small capillaries, not liquid metal dynamics.", isCorrect: false }
+            ],
+            hint: "This effect dictates whether the melt pool becomes wide and shallow or narrow and deep, depending on the active elements in the alloy."
+        },
+        {
+            question: "When utilizing a thermal digital twin for a metal additive manufacturing process, what is the primary computational objective?",
+            options: [
+                { text: "To entirely replace the physical 3D printer with a virtual one.", rationale: "A digital twin runs in parallel with the physical system; it does not replace the manufacturing hardware itself.", isCorrect: false },
+                { text: "To predict the real-time transient thermal history to proactively mitigate localized defects.", rationale: "A thermal digital twin uses physics-based and data-driven models to track temperature evolutions layer-by-layer, allowing for feed-forward control or geometry compensation.", isCorrect: true },
+                { text: "To calculate the final mass of the printed component.", rationale: "While possible, this is a trivial geometrical calculation that does not require a complex thermal digital twin.", isCorrect: false },
+                { text: "To generate the initial CAD geometry.", rationale: "CAD generation happens prior to the manufacturing simulation; the digital twin relies on the CAD as an input.", isCorrect: false }
+            ],
+            hint: "Think about how integrating sensor data with predictive modeling can alter the process dynamically before a failure occurs."
+        },
+        {
+            question: "Mathematically tracking the moving boundary between the solid and liquid phases during the melting and solidification in AM is classically formulated as which type of problem?",
+            options: [
+                { text: "The Stefan Problem", rationale: "The Stefan problem is a particular kind of boundary value problem for a partial differential equation, adapted to describe phase boundaries that move over time.", isCorrect: true },
+                { text: "The Navier-Stokes Problem", rationale: "Navier-Stokes equations describe fluid flow, but alone they do not inherently handle the moving solid-liquid phase change boundary.", isCorrect: false },
+                { text: "The Traveling Salesman Problem", rationale: "This is a discrete optimization problem related to path planning, not thermodynamics.", isCorrect: false },
+                { text: "The Poisson Problem", rationale: "Poisson's equation describes steady-state heat conduction with a source term, lacking the transient phase-change moving boundary element.", isCorrect: false }
+            ],
+            hint: "This boundary value problem requires satisfying the conservation of energy at the continuously shifting phase interface."
+        },
+        {
+            question: "In Fused Deposition Modeling (FDM), the mechanical strength between printed layers is heavily dependent on the thermal history. What microscopic process must occur across the layer interface while the polymer is above its glass transition temperature?",
+            options: [
+                { text: "Crystallization", rationale: "While semi-crystalline polymers crystallize, the actual bonding mechanism between distinct layers requires chain movement across the boundary.", isCorrect: false },
+                { text: "Polymer chain reptation (diffusion)", rationale: "Strong inter-layer welds require the polymer chains from the new bead to diffuse and entangle with the chains of the previously deposited layer before cooling freezes the motion.", isCorrect: true },
+                { text: "Galvanic coupling", rationale: "This is an electrical/corrosion phenomenon in metals, completely unrelated to polymer bonding.", isCorrect: false },
+                { text: "Cross-linking", rationale: "Unless printing a thermoset (rare for standard FDM), thermoplastic bonding relies on entanglement, not the formation of new chemical covalent bonds.", isCorrect: false }
+            ],
+            hint: "Imagine the molecular structure of polymers as a bowl of spaghetti; how do two separate bowls mix together when heated?"
+        },
+        {
+            question: "Support structures in metal 3D printing are notorious for wasting material. From a heat transfer perspective, why are they absolutely critical for overhanging features?",
+            options: [
+                { text: "They prevent the shielding gas from extinguishing the melt pool.", rationale: "Shielding gas prevents oxidation; it does not extinguish the melt pool, and supports do not block it.", isCorrect: false },
+                { text: "They act as thermal sinks, providing a conductive pathway to prevent localized overheating and subsequent warpage.", rationale: "Un-melted powder has terrible thermal conductivity. Printing an overhang over powder traps heat, causing the part to curl upward unless metal supports conduct the heat away.", isCorrect: true },
+                { text: "They increase the localized radiation from the melt pool.", rationale: "Supports are solid structures below the melt pool; they do not increase surface radiation.", isCorrect: false },
+                { text: "They reduce the volumetric energy density required to melt the powder.", rationale: "Energy density is a function of machine parameters (power, speed), not the presence of support structures.", isCorrect: false }
+            ],
+            hint: "Compare the thermal conductivity of a solid block of steel versus a bucket of loose steel sand."
+        },
+        {
+            question: "Rapid solidification rates in laser-based additive manufacturing (often 10^5 to 10^6 K/s) typically bypass equilibrium phase diagrams, resulting in what type of microstructural formation?",
+            options: [
+                { text: "Extremely large, equiaxed coarse grains.", rationale: "Slow cooling rates (like in sand casting) allow time for large grains to grow.", isCorrect: false },
+                { text: "Highly porous, sponge-like structures.", rationale: "Porosity is a defect caused by trapped gas or lack of fusion, not the direct intended result of rapid cooling.", isCorrect: false },
+                { text: "Fine cellular or dendritic microstructures with non-equilibrium phases.", rationale: "The extreme cooling rates freeze the liquid before significant diffusion can occur, leading to very fine microstructures and often supersaturated solid solutions.", isCorrect: true },
+                { text: "Perfectly amorphous (glassy) metals for all standard alloys.", rationale: "While possible in very specific bulk metallic glasses, standard AM alloys (like Ti6Al4V or 316L) still crystallize, just very finely.", isCorrect: false }
+            ],
+            hint: "Fast cooling gives atoms very little time to rearrange themselves, limiting the size to which crystalline structures can grow."
+        },
+        {
+            question: "Why is it highly challenging to additively manufacture pure copper using standard infrared (IR) fiber lasers?",
+            options: [
+                { text: "Copper has a melting point that exceeds the maximum temperature of an IR laser.", rationale: "Lasers can easily reach temperatures high enough to melt copper; the issue is getting the energy into the material.", isCorrect: false },
+                { text: "Copper reacts violently with standard argon shielding gas.", rationale: "Argon is an inert gas and does not react with copper.", isCorrect: false },
+                { text: "Pure copper has high optical reflectivity at IR wavelengths and extremely high thermal conductivity.", rationale: "The laser energy is largely reflected away, and any heat that is absorbed is rapidly conducted away from the melt pool, making it difficult to maintain a stable melt.", isCorrect: true },
+                { text: "Copper undergoes an immediate phase change to a brittle ceramic when struck by a laser.", rationale: "Copper remains a metal; it does not transform into a ceramic under laser irradiation.", isCorrect: false }
+            ],
+            hint: "Consider why green or blue lasers are increasingly preferred over IR lasers for processing this specific metal."
+        },
+        {
+            question: "In powder bed systems, how does the effective thermal conductivity of the un-melted powder bed compare to that of the fully dense solid metal?",
+            options: [
+                { text: "It is roughly equal, as they are the same material.", rationale: "Material composition is the same, but the physical state (solid vs. particulate) drastically alters the macroscopic properties.", isCorrect: false },
+                { text: "It is significantly lower due to the insulating effect of the gas-filled pores and minimal point-contact area between particles.", rationale: "The void spaces (typically 40-50% of the volume) are filled with low-conductivity gas, forcing heat to travel through tiny contact points between spheres.", isCorrect: true },
+                { text: "It is slightly higher due to convective currents occurring between the powder particles.", rationale: "Convection in the microscopic interstitial spaces of a powder bed is negligible and does not overcome the lack of solid conductive pathways.", isCorrect: false },
+                { text: "It is infinitely higher because the powder acts as a perfect superconductor.", rationale: "Standard metal powders are not superconductors, especially at the elevated temperatures of a build chamber.", isCorrect: false }
+            ],
+            hint: "Think about how heat transfers much faster through a solid steel rod than through a pile of loose steel bearings."
+        },
+        {
+            question: "If an operator increases the laser power while simultaneously decreasing the scanning velocity in a PBF process, what is the most likely thermodynamic consequence?",
+            options: [
+                { text: "The melt pool will become smaller and shallower.", rationale: "This would happen if energy density was decreased (lower power, higher speed).", isCorrect: false },
+                { text: "The volumetric energy density will decrease.", rationale: "Energy density is proportional to Power divided by Velocity. Increasing numerator and decreasing denominator strictly increases the value.", isCorrect: false },
+                { text: "The system will transition to an entirely solid-state bonding process.", rationale: "Higher energy guarantees more melting, not less.", isCorrect: false },
+                { text: "The energy input will spike, likely causing keyholing (deep vaporization) and excessive heat accumulation.", rationale: "More power delivered over a longer period of time at a single location leads to extreme temperatures, metal vaporization, and deep, unstable melt pools.", isCorrect: true }
+            ],
+            hint: "Evaluate the equation for linear heat input: Heat Input = Laser Power / Scanning Speed."
+        },
+        {
+            question: "Machine Learning algorithms are increasingly used to optimize AM parameters. Which of the following describes a 'feed-forward' control strategy informed by a predictive thermal model?",
+            options: [
+                { text: "Stopping the print entirely if an operator hears a strange noise.", rationale: "This is a manual, qualitative halt, not a model-driven automated strategy.", isCorrect: false },
+                { text: "Analyzing the printed part with an X-ray scanner after it has been removed from the machine.", rationale: "This is post-process inspection, not in-situ control.", isCorrect: false },
+                { text: "Adjusting laser power dynamically for the next layer based on the predicted heat accumulation from the previous layers.", rationale: "Feed-forward control anticipates future states (overheating due to geometry) using a model and adjusts the inputs (laser power) proactively to compensate.", isCorrect: true },
+                { text: "Using a closed-loop PID controller to adjust the flow rate of the shielding gas based on oxygen sensors.", rationale: "This is standard feedback control, reacting to current states, not feed-forward predictive control of the thermal field.", isCorrect: false }
+            ],
+            hint: "Focus on the prefix 'feed-forward'—it means anticipating an error before it happens, rather than reacting to an error that has already occurred."
+        },
+        {
+            question: "What is 'intrinsic heat treatment' (or thermal cycling) in the context of layer-by-layer Additive Manufacturing?",
+            options: [
+                { text: "The process of baking the powder in an oven to remove moisture before printing.", rationale: "This is powder preparation, occurring entirely outside the AM process.", isCorrect: false },
+                { text: "The rapid re-heating and partial re-melting of underlying solid layers as a new top layer is deposited.", rationale: "Each new laser pass sends a heat wave down through the part, acting as a cyclic, highly localized annealing or tempering process on the solid metal below.", isCorrect: true },
+                { text: "Placing the final printed part in an argon furnace to relieve residual stresses.", rationale: "This is a post-processing step (Stress Relief Annealing), not an intrinsic phenomenon during the build.", isCorrect: false },
+                { text: "The act of heating the build plate to a constant uniform temperature.", rationale: "Baseplate preheating provides a static thermal boundary, not a cyclic heat treatment.", isCorrect: false }
+            ],
+            hint: "Consider what the 'n-5' layer experiences thermally when the laser is actively melting layer 'n'."
+        },
+        {
+            question: "In polymer Selective Laser Sintering (SLS), preheating the powder bed to just below the polymer's melting temperature serves what primary thermodynamic function?",
+            options: [
+                { text: "It minimizes the amount of laser energy required to induce the phase change, preventing polymer degradation.", rationale: "By raising the bulk temperature close to the melting point, the laser only needs to provide the latent heat of fusion, preventing the laser from burning the polymer.", isCorrect: true },
+                { text: "It cross-links the polymer chains so they become thermosets.", rationale: "SLS typically uses thermoplastics (like Nylon); the preheat does not induce cross-linking.", isCorrect: false },
+                { text: "It increases the moisture content of the powder to improve flowability.", rationale: "Preheating actually dries the powder, and moisture generally harms polymer print quality.", isCorrect: false },
+                { text: "It generates Marangoni convection within the un-melted powder.", rationale: "Marangoni convection occurs in liquids, not in the solid powder bed.", isCorrect: false }
+            ],
+            hint: "If the polymer starts at room temperature, the laser has to provide a massive amount of sensible heat before melting even begins."
+        },
+        {
+            question: "When observing a microstructural cross-section of a metal AM part, the grains often appear elongated (columnar) rather than equiaxed. What thermal condition dictates this growth direction?",
+            options: [
+                { text: "The rotation of the recoater blade across the powder bed.", rationale: "Mechanical action of the recoater does not dictate the crystallographic growth of the melt pool beneath it.", isCorrect: false },
+                { text: "The pressure of the shielding gas pushing down on the liquid.", rationale: "Gas pressure is negligible compared to the thermal driving forces for solidification.", isCorrect: false },
+                { text: "The steep thermal gradient pointing downwards towards the heat sink (the build plate).", rationale: "Crystals grow preferentially in the direction opposite to the maximum heat flow. In AM, heat flows primarily down, so grains grow vertically upwards.", isCorrect: true },
+                { text: "The evaporation of alloying elements from the surface.", rationale: "Evaporation affects composition, not the directional physics of epitaxial grain growth.", isCorrect: false }
+            ],
+            hint: "Crystals grow along the path of fastest cooling. Where is the majority of the heat escaping to?"
+        },
+        {
+            question: "What is 'Lack of Fusion' (LoF) porosity, and what is its primary thermal cause?",
+            options: [
+                { text: "Spherical pores caused by trapped argon gas during excessive heating.", rationale: "This describes gas porosity, which is distinct from the irregular shapes of LoF.", isCorrect: false },
+                { text: "Irregularly shaped voids occurring when insufficient thermal energy fails to fully melt the powder layer or penetrate the previous layer.", rationale: "When energy density is too low (or hatch spacing too wide), neighboring melt tracks or layers do not overlap, leaving un-melted powder trapped as voids.", isCorrect: true },
+                { text: "A chemical reaction where the metal turns into an oxide powder.", rationale: "This is oxidation, not a fusion defect.", isCorrect: false },
+                { text: "Cracks forming specifically along grain boundaries due to rapid cooling.", rationale: "This is solidification cracking or hot tearing, a metallurgical defect, not LoF porosity.", isCorrect: false }
+            ],
+            hint: "The name of the defect describes exactly what happened physically between the layers or tracks."
+        },
+        {
+            question: "In Directed Energy Deposition (DED), powder or wire is fed directly into a laser beam. How does the thermal boundary condition differ fundamentally from Powder Bed Fusion (PBF)?",
+            options: [
+                { text: "DED processes occur in a vacuum, eliminating all convective heat transfer.", rationale: "Most laser DED systems operate in a local shielding gas environment, not a strict vacuum (unlike Electron Beam Melting).", isCorrect: false },
+                { text: "In DED, there is no surrounding insulating powder bed, leading to different cooling rates and requiring distinct thermal management strategies.", rationale: "Without a powder bed acting as thermal insulation around the sides of the part, DED parts exchange heat directly with the ambient atmosphere, altering the thermal gradients.", isCorrect: true },
+                { text: "DED uses ice to rapidly quench the part during printing.", rationale: "Active water/ice quenching during a metal print would cause catastrophic thermal shock and is not a standard practice.", isCorrect: false },
+                { text: "DED operates entirely below the melting temperature of the material.", rationale: "DED actively melts the feedstock material to create a metallurgical bond.", isCorrect: false }
+            ],
+            hint: "Consider what material immediately surrounds the walls of a part as it is being built in PBF versus DED."
+        },
+        {
+            question: "Which dimensionless number is highly critical in evaluating the ratio of momentum diffusivity to thermal diffusivity in a molten metal pool, influencing convective heat transfer?",
+            options: [
+                { text: "Reynolds Number", rationale: "Reynolds describes inertial to viscous forces, determining flow regime (laminar/turbulent), but does not directly incorporate thermal diffusivity.", isCorrect: false },
+                { text: "Prandtl Number", rationale: "The Prandtl number is defined as the ratio of kinematic viscosity (momentum diffusivity) to thermal diffusivity, crucial for understanding boundary layers in liquid metals.", isCorrect: true },
+                { text: "Mach Number", rationale: "Mach number relates velocity to the speed of sound, relevant for compressible gas flow, not incompressible melt pools.", isCorrect: false },
+                { text: "Biot Number", rationale: "Biot number compares conductive resistance within a body to convective resistance at its surface, used for lumped capacitance models, not internal fluid properties.", isCorrect: false }
+            ],
+            hint: "Liquid metals typically have a very low value for this number (much less than 1) because heat diffuses much faster than momentum."
+        },
+        {
+            question: "When utilizing analytical thermal modeling (like the Rosenthal solution) for predicting melt pool dimensions, what is a primary limitation of the model?",
+            options: [
+                { text: "It can only calculate temperatures for polymer materials, not metals.", rationale: "Rosenthal's equation is widely used in welding and metal AM; it is not restricted to polymers.", isCorrect: false },
+                { text: "It assumes material properties (like thermal conductivity) are constant and ignores complex fluid flow (convection) within the melt pool.", rationale: "To remain analytically solvable, the classic Rosenthal equation treats conductivity as independent of temperature and assumes heat transfers only by conduction, making it less accurate near the boiling point.", isCorrect: true },
+                { text: "It requires a supercomputer to solve the equations.", rationale: "Analytical solutions are mathematical formulas that can often be calculated quickly on standard computers, unlike massive Finite Element Analysis (FEA) meshes.", isCorrect: false },
+                { text: "It inherently models the exact geometry of support structures.", rationale: "Rosenthal typically assumes a semi-infinite substrate, ignoring complex edge effects and support geometries.", isCorrect: false }
+            ],
+            hint: "Think about what physical phenomena a simple mathematical formula must ignore in order to be solved easily without numerical simulation."
+        },
+        {
+            question: "In the context of scaling AM processes, if you attempt to increase the build rate by increasing both laser spot size and power proportionally, what happens to the cooling rate of the melt pool?",
+            options: [
+                { text: "The cooling rate remains exactly the same.", rationale: "Scaling parameters proportionally does not result in an identically scaled thermal history.", isCorrect: false },
+                { text: "The cooling rate increases significantly.", rationale: "A larger volume of molten material retains heat longer, slowing down the cooling process.", isCorrect: false },
+                { text: "The cooling rate generally decreases because the larger volume of heat deposited requires a longer time to dissipate through the substrate.", rationale: "Larger melt pools have a lower surface-area-to-volume ratio relative to the conductive substrate, leading to slower heat extraction and potentially altering the resultant microstructure.", isCorrect: true },
+                { text: "The melt pool instantly sublimates into a gas.", rationale: "If scaled correctly (maintaining specific energy density), the material will melt, not sublimate entirely.", isCorrect: false }
+            ],
+            hint: "Consider the relationship between the volume of a heated mass and the surface area available for that heat to escape."
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let hasAnswered = false;
+
+    // DOM Elements
+    const questionCounter = document.getElementById('question-counter');
+    const progressBar = document.getElementById('progressBar');
+    const scoreCounter = document.getElementById('score-counter');
+    const questionText = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const hintBtn = document.getElementById('hint-btn');
+    const hintText = document.getElementById('hint-text');
+    const feedbackContainer = document.getElementById('feedback-container');
+    const feedbackTitle = document.getElementById('feedback-title');
+    const feedbackText = document.getElementById('feedback-text');
+    const nextBtn = document.getElementById('next-btn');
+    const quizBody = document.getElementById('quiz-body');
+    const resultsContainer = document.getElementById('results-container');
+    const finalScore = document.getElementById('final-score');
+    const progressFill = document.getElementById('progress-bar');
+    const performanceMessage = document.getElementById('performance-message');
+
+    function loadQuestion() {
+        hasAnswered = false;
+        const currentQ = quizData[currentQuestionIndex];
+        
+        // Update headers
+        questionCounter.innerText = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+        progressFill.style.width = `${((currentQuestionIndex) / quizData.length) * 100}%`;
+        
+        // Update text
+        questionText.innerText = currentQ.question;
+        hintText.innerText = currentQ.hint;
+        
+        // Reset UI
+        hintText.style.display = 'none';
+        hintBtn.style.display = 'block';
+        feedbackContainer.style.display = 'none';
+        nextBtn.style.display = 'none';
+        
+        // Clear and populate options
+        optionsContainer.innerHTML = '';
+        currentQ.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.className = 'option-btn';
+            button.innerText = option.text;
+            button.onclick = () => selectOption(index, button);
+            optionsContainer.appendChild(button);
+        });
+    }
+
+    function selectOption(selectedIndex, button) {
+        if (hasAnswered) return;
+        hasAnswered = true;
+        
+        const currentQ = quizData[currentQuestionIndex];
+        const selectedOption = currentQ.options[selectedIndex];
+        
+        // Disable all buttons
+        const allButtons = optionsContainer.querySelectorAll('.option-btn');
+        allButtons.forEach((btn, idx) => {
+            btn.disabled = true;
+            if (currentQ.options[idx].isCorrect) {
+                btn.classList.add('correct');
+            }
+        });
+
+        // Setup feedback
+        feedbackContainer.style.display = 'block';
+        feedbackText.innerText = selectedOption.rationale;
+
+        if (selectedOption.isCorrect) {
+            button.classList.add('correct');
+            score++;
+            scoreCounter.innerText = `Score: ${score}`;
+            feedbackTitle.innerText = '✅ Correct!';
+            feedbackTitle.style.color = 'var(--correct)';
+            feedbackContainer.style.borderLeftColor = 'var(--correct)';
+            feedbackContainer.style.backgroundColor = '#d4edda';
+        } else {
+            button.classList.add('incorrect');
+            feedbackTitle.innerText = '❌ Incorrect';
+            feedbackTitle.style.color = 'var(--incorrect)';
+            feedbackContainer.style.borderLeftColor = 'var(--incorrect)';
+            feedbackContainer.style.backgroundColor = '#f8d7da';
+        }
+
+        hintBtn.style.display = 'none';
+        hintText.style.display = 'none';
+        nextBtn.style.display = 'block';
+        
+        if(currentQuestionIndex === quizData.length - 1) {
+            nextBtn.innerText = "Finish Quiz";
+        }
+    }
+
+    function showHint() {
+        hintText.style.display = 'block';
+        hintBtn.style.display = 'none';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < quizData.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        quizBody.style.display = 'none';
+        resultsContainer.style.display = 'block';
+        finalScore.innerText = score;
+        progressFill.style.width = '100%';
+
+        let msg = "";
+        let percentage = (score / quizData.length) * 100;
+        
+        if (percentage >= 90) msg = "Outstanding! You have a deep understanding of advanced manufacturing thermodynamics.";
+        else if (percentage >= 70) msg = "Great job! You have a solid grasp of complex heat transfer concepts in AM.";
+        else if (percentage >= 50) msg = "Good effort. Review the thermodynamics and material science fundamentals of layer-by-layer manufacturing.";
+        else msg = "Keep studying! Advanced manufacturing physics can be tricky, but review will help solidify these concepts.";
+        
+        performanceMessage.innerText = msg;
+    }
+
+    function restartQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        scoreCounter.innerText = `Score: ${score}`;
+        quizBody.style.display = 'block';
+        resultsContainer.style.display = 'none';
+        loadQuestion();
+    }
+
+    // Initialize Quiz
+    loadQuestion();
+</script>
+
+</body>
+</html>
